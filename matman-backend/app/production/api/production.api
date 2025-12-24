@@ -1,0 +1,123 @@
+syntax = "v1"
+
+info (
+	title:  "Production Service API"
+	desc:   "生产任务管理(MES)服务"
+	author: "matman"
+)
+
+// -------------------
+// 通用类型
+// -------------------
+type (
+	GeneralSuccessResponse {
+		Success bool `json:"success"`
+	}
+)
+
+// -------------------
+// 生产任务 DTOs
+// -------------------
+type (
+	// 任务详情 (包含关联的物料信息)
+	ProductionTaskInfo {
+		ID           int64  `json:"id"`
+		TaskNo       string `json:"taskNo"` // 任务编号
+		MaterialCode string `json:"materialCode"` // 物料编码
+		MaterialName string `json:"materialName"` // (关联) 物料名称
+		MaterialSpec string `json:"materialSpec"` // (关联) 规格
+		PlanQuantity int    `json:"planQuantity"` // 计划数量
+		UnitPrice    int64  `json:"unitPrice"` // 单价 (分)
+		ShiftType    int    `json:"shiftType"` // 班次 (1:早, 2:中, 3:晚)
+		Status       int    `json:"status"` // 状态 (1:进行中, 2:已完成)
+		StartTime    string `json:"startTime"` // 起始时间
+		EndTime      string `json:"endTime"` // 结束时间
+		CreatedAt    string `json:"createdAt"`
+		UpdatedAt    string `json:"updatedAt"`
+	}
+	// 创建任务
+	CreateTaskRequest {
+		TaskNo       string `json:"taskNo"` // 任务编号
+		MaterialCode string `json:"materialCode"` // 关联物料
+		PlanQuantity int    `json:"planQuantity"` // 数量
+	}
+	// 任务列表查询 (支持搜索)
+	ListTasksRequest {
+		Page         int    `form:"page,optional"`
+		PageSize     int    `form:"pageSize,optional"`
+		MaterialName string `form:"materialName,optional"` // (核心) 按物料名称模糊搜索
+		Status       int    `form:"status,optional"` // 按状态筛选
+		ShiftType    int    `form:"shiftType,optional"` // 按班次筛选
+	}
+	ListTasksResponse {
+		Tasks []ProductionTaskInfo `json:"tasks"`
+		Total int64                `json:"total"`
+	}
+	// 指派任务 (排班)
+	AssignTaskRequest {
+		ID        int64  `path:"id"`
+		ShiftType int    `json:"shiftType"` // 班次
+		StartTime string `json:"startTime"` // 起始时间 (格式: 2025-11-29 08:00:00)
+	}
+	// 结束任务
+	FinishTaskRequest {
+		ID      int64  `path:"id"`
+		EndTime string `json:"endTime"` // 结束时间
+	}
+	// 任务ID请求
+	TaskIDRequest {
+		ID int64 `path:"id"`
+	}
+)
+
+// -------------------
+// 统计看板 DTOs
+// -------------------
+type (
+	ShiftStatItem {
+		ShiftType       int   `json:"shiftType"` // 班次
+		TotalCount      int64 `json:"totalCount"` // 总任务数
+		TotalAmount     int64 `json:"totalAmount"` // 总金额 (分)
+		UnfinishedCount int64 `json:"unfinishedCount"` // 未完成数
+	}
+	GetShiftStatsResponse {
+		Stats []ShiftStatItem `json:"stats"`
+	}
+)
+
+@server (
+	group:  task
+	prefix: /api/v1/production
+)
+service production {
+	@doc "创建生产任务"
+	@handler createTask
+	post /tasks (CreateTaskRequest) returns (ProductionTaskInfo)
+
+	@doc "查询任务列表 (支持按物料名称搜索)"
+	@handler listTasks
+	get /tasks (ListTasksRequest) returns (ListTasksResponse)
+
+	@doc "删除任务"
+	@handler deleteTask
+	delete /tasks/:id (TaskIDRequest) returns (GeneralSuccessResponse)
+
+	@doc "指派任务 (设置班次和开始时间)"
+	@handler assignTask
+	put /tasks/:id/assign (AssignTaskRequest) returns (GeneralSuccessResponse)
+
+	@doc "结束任务"
+	@handler finishTask
+	put /tasks/:id/finish (FinishTaskRequest) returns (GeneralSuccessResponse)
+}
+
+@server (
+	group:  stats
+	prefix: /api/v1/production
+)
+service production {
+	@doc "获取班次统计数据 (看板)"
+	@handler getShiftStats
+	get /stats/shift returns (GetShiftStatsResponse)
+}
+

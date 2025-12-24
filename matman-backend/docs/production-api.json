@@ -1,0 +1,455 @@
+{
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "schemes": [
+    "https"
+  ],
+  "swagger": "2.0",
+  "info": {
+    "version": "1.0"
+  },
+  "basePath": "/",
+  "paths": {
+    "/api/v1/production/stats/shift": {
+      "get": {
+        "produces": [
+          "application/json"
+        ],
+        "schemes": [
+          "https"
+        ],
+        "summary": "获取班次统计数据 (看板)",
+        "operationId": "getShiftStats",
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "stats": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "shiftType",
+                      "totalCount",
+                      "totalAmount",
+                      "unfinishedCount"
+                    ],
+                    "properties": {
+                      "shiftType": {
+                        "description": "班次",
+                        "type": "integer"
+                      },
+                      "totalAmount": {
+                        "description": "总金额 (分)",
+                        "type": "integer"
+                      },
+                      "totalCount": {
+                        "description": "总任务数",
+                        "type": "integer"
+                      },
+                      "unfinishedCount": {
+                        "description": "未完成数",
+                        "type": "integer"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/production/tasks": {
+      "get": {
+        "produces": [
+          "application/json"
+        ],
+        "schemes": [
+          "https"
+        ],
+        "summary": "查询任务列表 (支持按物料名称搜索)",
+        "operationId": "listTasks",
+        "parameters": [
+          {
+            "type": "integer",
+            "name": "page",
+            "in": "query",
+            "allowEmptyValue": true
+          },
+          {
+            "type": "integer",
+            "name": "pageSize",
+            "in": "query",
+            "allowEmptyValue": true
+          },
+          {
+            "type": "string",
+            "description": "(核心) 按物料名称模糊搜索",
+            "name": "materialName",
+            "in": "query",
+            "allowEmptyValue": true
+          },
+          {
+            "type": "integer",
+            "description": "按状态筛选",
+            "name": "status",
+            "in": "query",
+            "allowEmptyValue": true
+          },
+          {
+            "type": "integer",
+            "description": "按班次筛选",
+            "name": "shiftType",
+            "in": "query",
+            "allowEmptyValue": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "tasks": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "id",
+                      "taskNo",
+                      "materialCode",
+                      "materialName",
+                      "materialSpec",
+                      "planQuantity",
+                      "unitPrice",
+                      "shiftType",
+                      "status",
+                      "startTime",
+                      "endTime",
+                      "createdAt",
+                      "updatedAt"
+                    ],
+                    "properties": {
+                      "createdAt": {
+                        "type": "string"
+                      },
+                      "endTime": {
+                        "description": "结束时间",
+                        "type": "string"
+                      },
+                      "id": {
+                        "type": "integer"
+                      },
+                      "materialCode": {
+                        "description": "物料编码",
+                        "type": "string"
+                      },
+                      "materialName": {
+                        "description": "(关联) 物料名称",
+                        "type": "string"
+                      },
+                      "materialSpec": {
+                        "description": "(关联) 规格",
+                        "type": "string"
+                      },
+                      "planQuantity": {
+                        "description": "计划数量",
+                        "type": "integer"
+                      },
+                      "shiftType": {
+                        "description": "班次 (1:早, 2:中, 3:晚)",
+                        "type": "integer"
+                      },
+                      "startTime": {
+                        "description": "起始时间",
+                        "type": "string"
+                      },
+                      "status": {
+                        "description": "状态 (1:进行中, 2:已完成)",
+                        "type": "integer"
+                      },
+                      "taskNo": {
+                        "description": "任务编号",
+                        "type": "string"
+                      },
+                      "unitPrice": {
+                        "description": "单价 (分)",
+                        "type": "integer"
+                      },
+                      "updatedAt": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "total": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "schemes": [
+          "https"
+        ],
+        "summary": "创建生产任务",
+        "operationId": "createTask",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "required": [
+                "taskNo",
+                "materialCode",
+                "planQuantity"
+              ],
+              "properties": {
+                "materialCode": {
+                  "description": "关联物料",
+                  "type": "string"
+                },
+                "planQuantity": {
+                  "description": "数量",
+                  "type": "integer"
+                },
+                "taskNo": {
+                  "description": "任务编号",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "createdAt": {
+                  "type": "string"
+                },
+                "endTime": {
+                  "description": "结束时间",
+                  "type": "string"
+                },
+                "id": {
+                  "type": "integer"
+                },
+                "materialCode": {
+                  "description": "物料编码",
+                  "type": "string"
+                },
+                "materialName": {
+                  "description": "(关联) 物料名称",
+                  "type": "string"
+                },
+                "materialSpec": {
+                  "description": "(关联) 规格",
+                  "type": "string"
+                },
+                "planQuantity": {
+                  "description": "计划数量",
+                  "type": "integer"
+                },
+                "shiftType": {
+                  "description": "班次 (1:早, 2:中, 3:晚)",
+                  "type": "integer"
+                },
+                "startTime": {
+                  "description": "起始时间",
+                  "type": "string"
+                },
+                "status": {
+                  "description": "状态 (1:进行中, 2:已完成)",
+                  "type": "integer"
+                },
+                "taskNo": {
+                  "description": "任务编号",
+                  "type": "string"
+                },
+                "unitPrice": {
+                  "description": "单价 (分)",
+                  "type": "integer"
+                },
+                "updatedAt": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/production/tasks/{id}": {
+      "delete": {
+        "consumes": [
+          "application/x-www-form-urlencoded"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "schemes": [
+          "https"
+        ],
+        "summary": "删除任务",
+        "operationId": "deleteTask",
+        "parameters": [
+          {
+            "type": "integer",
+            "name": "id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/production/tasks/{id}/assign": {
+      "put": {
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "schemes": [
+          "https"
+        ],
+        "summary": "指派任务 (设置班次和开始时间)",
+        "operationId": "assignTask",
+        "parameters": [
+          {
+            "type": "integer",
+            "name": "id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "required": [
+                "shiftType",
+                "startTime"
+              ],
+              "properties": {
+                "shiftType": {
+                  "description": "班次",
+                  "type": "integer"
+                },
+                "startTime": {
+                  "description": "起始时间 (格式: 2025-11-29 08:00:00)",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/production/tasks/{id}/finish": {
+      "put": {
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "schemes": [
+          "https"
+        ],
+        "summary": "结束任务",
+        "operationId": "finishTask",
+        "parameters": [
+          {
+            "type": "integer",
+            "name": "id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "required": [
+                "endTime"
+              ],
+              "properties": {
+                "endTime": {
+                  "description": "结束时间",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "x-date": "2025-11-29 15:25:18",
+  "x-description": "This is a goctl generated swagger file.",
+  "x-github": "https://github.com/zeromicro/go-zero",
+  "x-go-zero-doc": "https://go-zero.dev/",
+  "x-goctl-version": "1.9.1"
+}
